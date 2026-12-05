@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>HeadsetPilot — control Bose headphones from Windows (unofficial)</title>
   <meta name="description" content="Unofficial, free Windows app to connect, disconnect, switch and adjust Bose headphones and earbuds. Local only. Not affiliated with Bose Corporation.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#005fb8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
   <link rel="canonical" href="https://jmicaux.github.io/headsetpilot/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://jmicaux.github.io/headsetpilot/">
@@ -13,61 +14,199 @@
   <meta property="og:description" content="Connect, disconnect, switch and adjust your headphones from Windows. Not affiliated with Bose Corporation.">
   <meta property="og:image" content="https://jmicaux.github.io/headsetpilot/assets/screenshot-devices.png">
   <style>
-    :root { color-scheme: light dark; --bg: #eef1f5; --card: #fff; --ink: #151922; --muted: #4b5563; --line: #d0d4da; --link: #0b57b0; --note-bg: #fff7d6; --note-ink: #5c4300; }
-    @media (prefers-color-scheme: dark) { :root { --bg: #12151b; --card: #1b1f27; --ink: #eef0f4; --muted: #b6bdc9; --line: #353b47; --link: #8ab8ff; --note-bg: #3a3000; --note-ink: #ffe58a; } }
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    main, footer { max-width: 860px; margin: 0 auto; padding: 24px 20px; }
-    h1 { margin: 16px 0 4px; font-size: 32px; letter-spacing: -0.02em; }
-    h2 { margin-top: 40px; font-size: 21px; }
-    a { color: var(--link); }
-    .lead { color: var(--muted); font-size: 18px; margin-top: 0; }
-    .note { background: var(--note-bg); color: var(--note-ink); border-radius: 10px; padding: 12px 16px; }
-    figure { margin: 24px 0; }
-    img { display: block; max-width: 100%; height: auto; margin: 0 auto; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
-    figcaption { color: var(--muted); font-size: 14px; text-align: center; margin-top: 8px; }
-    .actions { display: flex; flex-wrap: wrap; gap: 12px; }
-    .button { display: inline-block; padding: 10px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); text-decoration: none; font-weight: 600; }
-    .coffee { background: #ffdd00; border-color: #ffdd00; color: #1a1a1a; }
-    footer { color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; } }
+    :root { color-scheme: light; --page-bg: #eef1f5; --line: #d0d4da; --ink: #151922; --muted: #555d6b; --accent: #005fb8; }
+    html, body { margin: 0; padding: 0; min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--ink);
+      background: radial-gradient(1200px 600px at 80% -10%, #dbe8ff 0%, transparent 60%), radial-gradient(1000px 500px at -10% 110%, #e2f4ee 0%, transparent 55%), var(--page-bg); }
+    .wrap { max-width: 1140px; margin: 0 auto; padding: 32px 20px 56px; }
+    .intro { text-align: center; margin: 8px 0 24px; }
+    .intro h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.02em; }
+    .intro p { margin: 0 auto; max-width: 660px; color: var(--muted); font-size: 15px; line-height: 1.5; }
+    .demo-note { display: inline-block; margin-top: 12px; padding: 6px 12px; border-radius: 999px; background: #fff7d6; border: 1px solid #f2d98a; color: #6b4f00; font-size: 12.5px; }
+
+    .desktop { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: 0 24px 60px -24px rgba(20,25,34,.4); background: linear-gradient(135deg, #cfe3fb, #eaf2fd 55%, #d9ecf7); }
+    .screen { min-height: 600px; padding: 28px 16px; display: flex; justify-content: center; align-items: flex-start; }
+    .window { width: 100%; max-width: 620px; background: #f0f0f0; border: 1px solid #b8bec8; border-radius: 8px; overflow: hidden; box-shadow: 0 18px 40px -16px rgba(20,25,34,.45); font-size: 14px; }
+    .titlebar { display: flex; align-items: center; justify-content: space-between; padding: 6px 6px 6px 12px; background: #fff; font-size: 12.5px; }
+    .tabs { display: flex; flex-wrap: wrap; padding: 6px 6px 0; border-bottom: 1px solid var(--line); }
+    .tabs button { border: 1px solid transparent; border-bottom: 0; background: none; padding: 5px 10px; font: inherit; color: var(--ink); cursor: pointer; }
+    .tabs button[aria-selected="true"] { background: #fff; border-color: var(--line); }
+    .panel { min-height: 440px; padding: 14px; background: #fff; }
+    .panel[hidden], .window[hidden] { display: none; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+    .window select, .window input[type="text"], .btn { font: inherit; padding: 5px 10px; border: 1px solid #b8bec8; border-radius: 4px; background: #fdfdfd; color: var(--ink); }
+    .window select.device { flex: 1; min-width: 180px; }
+    .btn { cursor: pointer; }
+    .btn:hover:not(:disabled) { background: #eaf3fc; border-color: var(--accent); }
+    .btn:disabled { color: #6e7480; background: #f3f3f3; cursor: default; }
+    .close { border: 0; background: none; font-size: 18px; line-height: 1; padding: 2px 8px; cursor: pointer; color: var(--ink); }
+    fieldset { border: 1px solid var(--line); border-radius: 4px; margin: 0 0 14px; padding: 10px 12px; }
+    fieldset label { margin-right: 16px; white-space: nowrap; }
+    .battery { font-size: 19px; }
+    .meta { color: var(--muted); font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 13px; }
+    th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid #e6e8ec; }
+    th { font-weight: 500; }
+    td button { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+    tr.selected td { background: #cce4f7; }
+    .line { display: block; margin-bottom: 12px; }
+    pre { margin: 0 0 14px; min-height: 300px; padding: 8px; border: 1px solid var(--line); font-size: 12px; white-space: pre-wrap; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+
+    .taskbar { display: flex; justify-content: flex-end; align-items: center; gap: 12px; padding: 7px 14px; background: #f3f5f9; border-top: 1px solid var(--line); font-size: 12.5px; }
+    .tray { display: inline-flex; align-items: center; gap: 8px; border: 1px solid transparent; border-radius: 6px; background: none; padding: 3px 8px; font: inherit; color: var(--ink); cursor: pointer; }
+    .tray[aria-expanded="true"] { background: #fff; border-color: var(--line); }
+    .badge { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; font-size: 12px; }
+    .badge.off { background: #6b7280; }
+
+    .about { max-width: 660px; margin: 28px auto 0; font-size: 14px; line-height: 1.65; color: #3a4150; }
+    .footer { margin-top: 22px; text-align: center; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .footer a { color: #3f4ac9; }
   </style>
 </head>
 <body>
-<main>
-  <h1>HeadsetPilot</h1>
-  <p class="lead">Windows app to control Bluetooth headphones and earbuds, with Bose support: connect, disconnect, switch audio and adjust settings. No account, no cloud.</p>
-  <p class="note"><strong>Unofficial project.</strong> Not affiliated with, endorsed by, or supported by Bose Corporation.</p>
-  <p class="actions">
-    <a class="button" href="https://github.com/jmicaux/headsetpilot">Source code and build instructions</a>
-    <a class="button coffee" href="https://buymeacoffee.com/jmicaux" rel="noopener">Buy me a coffee</a>
-  </p>
+  <main class="wrap">
+    <div class="intro">
+      <h1>HeadsetPilot — live demo</h1>
+      <p>Windows app to control Bluetooth headphones and earbuds, with Bose support: connect, disconnect, switch audio and adjust settings. No account, no cloud.</p>
+      <span class="demo-note">Simulated demo with made-up data: nothing is sent to any device. Unofficial project, not affiliated with Bose Corporation.</span>
+    </div>
 
-  <figure>
-    <img src="assets/screenshot.png" width="602" height="281" alt="HeadsetPilot, Headset tab: connected, battery 80 %, noise cancelling set to High, buttons to disconnect this PC and bring audio back.">
-    <figcaption>The app with demo data.</figcaption>
-  </figure>
+    <div class="desktop">
+      <div class="screen">
+        <div class="window" id="app" role="group" aria-label="HeadsetPilot window">
+          <div class="titlebar"><span>HeadsetPilot</span><button class="close" id="close" type="button" aria-label="Close window">×</button></div>
+          <div class="tabs" role="tablist" aria-label="HeadsetPilot tabs">
+            <button type="button" role="tab" id="t-headset" aria-controls="p-headset" aria-selected="true">Headset</button>
+            <button type="button" role="tab" id="t-devices" aria-controls="p-devices" aria-selected="false" tabindex="-1">Devices</button>
+            <button type="button" role="tab" id="t-settings" aria-controls="p-settings" aria-selected="false" tabindex="-1">Settings</button>
+            <button type="button" role="tab" id="t-options" aria-controls="p-options" aria-selected="false" tabindex="-1">Options</button>
+            <button type="button" role="tab" id="t-log" aria-controls="p-log" aria-selected="false" tabindex="-1">Log</button>
+          </div>
 
-  <h2>What it does</h2>
-  <ul>
-    <li>Connect or disconnect this PC, and call the headphones again after a dropped connection.</li>
-    <li>Send audio to another device remembered by the headphones.</li>
-    <li>Show battery level and adjust noise cancelling and other settings the device supports.</li>
-    <li>Work locally over Bluetooth: no account, no cloud, no data sent.</li>
-    <li>English and French interface.</li>
-  </ul>
+          <div class="panel" role="tabpanel" id="p-headset" aria-labelledby="t-headset">
+            <div class="row">
+              <select class="device" aria-label="Bluetooth device"><option>My headphones</option></select>
+              <button class="btn" type="button" id="connect">Disconnect this PC</button>
+              <button class="btn" type="button" data-log="Device list refreshed.">Refresh</button>
+            </div>
+            <div class="row"><span id="status" role="status">Connected to My headphones</span><span class="battery linked">Battery: 80 %</span><span class="meta linked">Model: QuietComfort 35 II, firmware 4.8.1</span></div>
+            <fieldset class="linked"><legend>Noise cancelling</legend>
+              <label><input type="radio" name="anr" value="off"> Off</label>
+              <label><input type="radio" name="anr" value="low"> Low</label>
+              <label><input type="radio" name="anr" value="high" checked> High</label>
+            </fieldset>
+            <button class="btn" type="button" id="pull">Bring audio to this PC</button>
+          </div>
 
-  <figure>
-    <img src="assets/screenshot-devices.png" width="602" height="513" alt="HeadsetPilot, Devices tab: a list of three remembered devices with their connection status, and a pairing mode button.">
-    <figcaption>Remembered devices (demo data).</figcaption>
-  </figure>
+          <div class="panel" role="tabpanel" id="p-devices" aria-labelledby="t-devices" hidden>
+            <p>Remembered devices. “Connect audio” switches to the selected one (another computer, for instance) without touching it.</p>
+            <table><thead><tr><th scope="col">Device</th><th scope="col">Address</th><th scope="col">Status</th></tr></thead><tbody id="sources"></tbody></table>
+            <div class="row"><button class="btn" type="button" id="srcOn" disabled>Connect audio</button><button class="btn" type="button" id="srcOff" disabled>Disconnect this device</button></div>
+          </div>
 
-  <h2>Good to know</h2>
-  <p>This is a preliminary version (0.1): only part of the features has been tried on real hardware. It needs Windows 10 or 11. The executable is not signed, so Windows SmartScreen or Smart App Control may warn about it or block it.</p>
-</main>
-<footer>
-  <p>Bose and QuietComfort are trademarks of their owner.
-    <a href="https://github.com/jmicaux/headsetpilot/blob/main/LICENSE.md">PolyForm Noncommercial license</a>.
-    Built with the help of <a href="https://claude.ai/code">Claude</a>.</p>
-</footer>
+          <div class="panel" role="tabpanel" id="p-settings" aria-labelledby="t-settings" hidden>
+            <label class="line">Device name <input type="text" value="My headphones" maxlength="31"></label>
+            <label class="line">Auto-off <select><option>Never</option><option>5 min</option><option selected>20 min</option><option>40 min</option><option>60 min</option><option>3 h</option></select></label>
+            <label class="line"><input type="checkbox" checked> Voice prompts</label>
+          </div>
+
+          <div class="panel" role="tabpanel" id="p-options" aria-labelledby="t-options" hidden>
+            <label class="line"><input type="checkbox" checked> Reconnect automatically when the device is back in range</label>
+            <label class="line"><input type="checkbox" checked> After reconnecting, bring audio back to this PC</label>
+            <label class="line"><input type="checkbox"> Start with Windows (in the notification area)</label>
+          </div>
+
+          <div class="panel" role="tabpanel" id="p-log" aria-labelledby="t-log" hidden>
+            <pre id="log" tabindex="0" aria-label="Log">Demo started.
+</pre>
+          </div>
+        </div>
+      </div>
+      <div class="taskbar">
+        <button class="tray" id="tray" type="button" aria-expanded="true" aria-controls="app"><span class="badge" id="badge" aria-hidden="true">80</span><span>HeadsetPilot</span></button>
+      </div>
+    </div>
+
+    <p class="about">This is a preliminary version (0.1): only part of the features has been tried on real hardware, and what you can adjust depends on the model. It needs Windows 10 or 11, and the interface is available in English and French. The executable is not signed, so Windows SmartScreen or Smart App Control may warn about it or block it.</p>
+
+    <footer class="footer">
+      <p>This is a demo. Get the real app on the <a href="https://github.com/jmicaux/headsetpilot">GitHub repository</a> · <a href="https://buymeacoffee.com/jmicaux" rel="noopener">Buy me a coffee</a></p>
+      <p>Bose and QuietComfort are trademarks of their owner. <a href="https://github.com/jmicaux/headsetpilot/blob/main/LICENSE.md">PolyForm Noncommercial license</a>. Built with the help of <a href="https://claude.ai/code">Claude</a>.</p>
+    </footer>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const log = (text) => { $('log').textContent += text + '\n'; };
+    const sources = [
+      { name: 'Work PC', mac: '00:11:22:33:44:55', on: true, me: true },
+      { name: 'Laptop', mac: '00:11:22:33:44:66', on: true },
+      { name: 'Phone', mac: '00:11:22:33:44:77', on: false }
+    ];
+    let linked = true, selected = -1;
+
+    function render() {
+      sources[0].on = linked;
+      $('status').textContent = linked ? 'Connected to My headphones' : 'My headphones: not connected';
+      document.querySelectorAll('.linked').forEach((el) => { el.hidden = !linked; });
+      $('connect').textContent = linked ? 'Disconnect this PC' : 'Connect';
+      $('badge').textContent = linked ? '80' : '–';
+      $('badge').classList.toggle('off', !linked);
+      $('sources').replaceChildren(...sources.map((s, i) => {
+        const row = document.createElement('tr');
+        if (i === selected) row.className = 'selected';
+        const pick = document.createElement('button');
+        pick.type = 'button';
+        pick.textContent = s.name;
+        pick.setAttribute('aria-pressed', String(i === selected));
+        row.addEventListener('click', () => { selected = i; render(); $('sources').rows[i].querySelector('button').focus(); });
+        const status = s.on ? (s.me ? 'Connected (this PC)' : 'Connected') : 'Disconnected';
+        [pick, s.mac, status].forEach((value) => { const cell = document.createElement('td'); cell.append(value); row.append(cell); });
+        return row;
+      }));
+      $('srcOn').disabled = $('srcOff').disabled = !linked || selected < 0;
+    }
+
+    function setSource(on) {
+      const s = sources[selected];
+      if (s.me) linked = on; else s.on = on;
+      log((on ? 'Audio connected: ' : 'Disconnected: ') + s.name);
+      render();
+    }
+
+    $('connect').addEventListener('click', () => { linked = !linked; log(linked ? 'This PC connected.' : 'This PC disconnected.'); render(); });
+    $('pull').addEventListener('click', () => { linked = true; log('Audio brought to this PC.'); render(); });
+    $('srcOn').addEventListener('click', () => setSource(true));
+    $('srcOff').addEventListener('click', () => setSource(false));
+    document.querySelectorAll('[data-log]').forEach((b) => b.addEventListener('click', () => log(b.dataset.log)));
+    document.querySelectorAll('input[name="anr"]').forEach((r) => r.addEventListener('change', () => log('Noise cancelling: ' + r.value)));
+
+    const tabs = [...document.querySelectorAll('[role="tab"]')];
+    function selectTab(tab) {
+      tabs.forEach((t) => {
+        const active = t === tab;
+        t.setAttribute('aria-selected', String(active));
+        t.tabIndex = active ? 0 : -1;
+        $(t.getAttribute('aria-controls')).hidden = !active;
+      });
+    }
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => selectTab(tab));
+      tab.addEventListener('keydown', (e) => {
+        const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+        if (!step) return;
+        const next = tabs[(i + step + tabs.length) % tabs.length];
+        selectTab(next);
+        next.focus();
+      });
+    });
+
+    function setOpen(open) { $('app').hidden = !open; $('tray').setAttribute('aria-expanded', String(open)); }
+    $('tray').addEventListener('click', () => setOpen($('app').hidden));
+    $('close').addEventListener('click', () => { setOpen(false); $('tray').focus(); });
+    render();
+  </script>
 </body>
 </html>
