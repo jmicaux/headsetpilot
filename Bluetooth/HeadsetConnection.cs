@@ -398,8 +398,13 @@ public sealed class HeadsetConnection : IDisposable
         var me = h.FindSource(LocalAdapterAddress);
         bool toThisPc = me != null && me.Mac.SequenceEqual(target.Mac);
         if (toThisPc) { await PullAudioHereAsync(); return; }
-        await AudioHandover.SendAsync(SentAway, v => SentAway = v, () => h.ConnectSourceAsync(target.Mac));
-        L(Loc.T($"Audio envoyé vers {target.Name}. Reconnexion auto en veille jusqu'à « Récupérer le son ».", $"Audio sent to {target.Name}. Auto-reconnect paused until 'Bring audio to this PC'."));
+        // Relu avant de décider : l'état mémorisé peut dater.
+        await h.RefreshSourcesAsync();
+        bool alreadyConnected = h.Sources.FirstOrDefault(s => s.Mac.SequenceEqual(target.Mac))?.IsConnected == true;
+        await AudioHandover.SendAsync(SentAway, alreadyConnected, v => SentAway = v, () => h.ConnectSourceAsync(target.Mac));
+        L(alreadyConnected
+            ? Loc.T($"Audio demandé sur {target.Name}, déjà connecté. Reconnexion auto inchangée.", $"Audio requested on {target.Name}, already connected. Auto-reconnect unchanged.")
+            : Loc.T($"Audio envoyé vers {target.Name}. Reconnexion auto en veille jusqu'à « Récupérer le son ».", $"Audio sent to {target.Name}. Auto-reconnect paused until 'Bring audio to this PC'."));
     }
 
     // --- Reconnexion automatique ------------------------------------------------

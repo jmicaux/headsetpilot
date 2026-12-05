@@ -94,10 +94,10 @@ Check(ReconnectPolicy.Describe(false, true, false, true) == "non relié, reconne
 Check(ReconnectPolicy.Describe(true, false, false, false) == "déconnecté à ta demande", "statut : déconnexion volontaire");
 
 // Bascule du son : un refus de l'appareil ne doit pas laisser la reconnexion en veille
-async Task<bool> SentAwayAfter(bool before, Exception? failure)
+async Task<bool> SentAwayAfter(bool before, Exception? failure, bool targetConnected = false)
 {
     bool value = before;
-    try { await AudioHandover.SendAsync(before, v => value = v, () => failure == null ? Task.CompletedTask : Task.FromException(failure)); }
+    try { await AudioHandover.SendAsync(before, targetConnected, v => value = v, () => failure == null ? Task.CompletedTask : Task.FromException(failure)); }
     catch (Exception ex) when (ex == failure) { }
     return value;
 }
@@ -113,6 +113,10 @@ Check(DirectChannelMemory.TryFirst("casque-A", "casque-A"), "canal direct retenu
 Check(!DirectChannelMemory.TryFirst("casque-A", "casque-B"), "canal direct retenu pour un autre appareil : ordre habituel");
 Check(!DirectChannelMemory.TryFirst(null, "casque-A"), "rien de retenu : ordre habituel");
 Check(!DirectChannelMemory.TryFirst(null, null), "aucun appareil : ordre habituel");
+
+Check(!await SentAwayAfter(false, null, targetConnected: true), "multipoint, cible déjà connectée : pas de mise en veille");
+Check(!await SentAwayAfter(false, new BmapException("délai"), targetConnected: true), "multipoint sans réponse : pas de mise en veille");
+Check(await SentAwayAfter(true, null, targetConnected: true), "cible déjà connectée : une veille existante est conservée");
 
 // Masquage avant partage du journal
 var shared = LogMask.Mask(

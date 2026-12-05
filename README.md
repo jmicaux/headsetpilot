@@ -48,7 +48,7 @@ At startup the app only reads from the device, and it only shows the settings th
 
 When the headphones go out of range, Windows only calls them back from time to time. HeadsetPilot calls them every 5 seconds for 15 minutes (both values can be changed in Options). As soon as they answer, the app asks them to bring audio back to this PC.
 
-If you deliberately send audio to another device (**Switch audio to** in the tray menu), automatic reconnection pauses. It resumes when you click **Bring audio to this PC**.
+If you deliberately send audio to another device that is not already connected (**Switch audio to** in the tray menu), automatic reconnection pauses. It resumes when you click **Bring audio to this PC**.
 
 Some web players stay silent after a reconnection: switch tabs and come back, or reload the page.
 

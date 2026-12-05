@@ -48,7 +48,7 @@ L'application interroge le casque en lecture au démarrage et n'affiche que les 
 
 Quand le casque sort de portée, Windows ne le rappelle que de temps en temps. HeadsetPilot le rappelle lui‑même toutes les 5 secondes pendant 15 minutes (les deux valeurs se règlent dans Options). Dès que le casque répond, l'application lui demande de rebrancher l'audio sur ce PC.
 
-Si tu envoies volontairement l'audio vers un autre appareil (« Basculer l'audio vers » > un autre ordinateur), la reconnexion automatique se met en veille. Elle reprend quand tu cliques sur « Récupérer le son sur ce PC ».
+Si tu envoies volontairement l'audio vers un autre appareil (« Basculer l’audio vers » > un autre ordinateur qui n’est pas déjà connecté), la reconnexion automatique se met en veille. Elle reprend quand tu cliques sur « Récupérer le son sur ce PC ».
 
 ## Installation
 
