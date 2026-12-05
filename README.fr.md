@@ -52,6 +52,10 @@ Si tu envoies volontairement l'audio vers un autre appareil (« Basculer l’aud
 
 ## Installation
 
+**[Télécharger HeadsetPilot.exe](https://github.com/jmicaux/headsetpilot/releases/latest/download/HeadsetPilot.exe)** (dernière version, Windows 10/11, rien d’autre à installer). L’exe n’est pas signé : Windows peut afficher un avertissement ou le bloquer.
+
+Tu peux aussi le compiler toi-même.
+
 ### Option A : compiler sur ton PC
 
 1. Installer le SDK .NET 10 : `winget install Microsoft.DotNet.SDK.10`

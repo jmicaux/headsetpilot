@@ -54,6 +54,10 @@ Some web players stay silent after a reconnection: switch tabs and come back, or
 
 ## Installation
 
+**[Download HeadsetPilot.exe](https://github.com/jmicaux/headsetpilot/releases/latest/download/HeadsetPilot.exe)** (latest release, Windows 10/11, nothing else to install). The executable is not signed: Windows may warn about it or block it.
+
+You can also build it yourself.
+
 ### Option A: build it yourself
 
 1. Install the .NET 10 SDK: `winget install Microsoft.DotNet.SDK.10`
