@@ -388,8 +388,7 @@ public sealed class HeadsetConnection : IDisposable
         var me = h.FindSource(LocalAdapterAddress);
         bool toThisPc = me != null && me.Mac.SequenceEqual(target.Mac);
         if (toThisPc) { await PullAudioHereAsync(); return; }
-        SentAway = true;
-        await h.ConnectSourceAsync(target.Mac);
+        await AudioHandover.SendAsync(SentAway, v => SentAway = v, () => h.ConnectSourceAsync(target.Mac));
         L(Loc.T($"Audio envoyé vers {target.Name}. Reconnexion auto en veille jusqu'à « Récupérer le son ».", $"Audio sent to {target.Name}. Auto-reconnect paused until 'Bring audio to this PC'."));
     }
 
@@ -522,6 +521,9 @@ public sealed class HeadsetConnection : IDisposable
     public void Dispose()
     {
         StopReconnectLoop();
+        // Détachés avant de fermer : la fermeture ne doit pas relancer la reconnexion.
+        if (_client != null) _client.Closed -= OnLinkClosed;
+        if (_device != null) _device.ConnectionStatusChanged -= OnConnectionStatusChanged;
         _client?.Dispose();
         _socket?.Dispose();
         _device?.Dispose();

@@ -93,6 +93,21 @@ Check(ReconnectPolicy.Describe(false, false, false, false) == "non relié", "sta
 Check(ReconnectPolicy.Describe(false, true, false, true) == "non relié, reconnexion automatique suspendue", "statut : suspendue");
 Check(ReconnectPolicy.Describe(true, false, false, false) == "déconnecté à ta demande", "statut : déconnexion volontaire");
 
+// Bascule du son : un refus de l'appareil ne doit pas laisser la reconnexion en veille
+async Task<bool> SentAwayAfter(bool before, Exception? failure)
+{
+    bool value = before;
+    try { await AudioHandover.SendAsync(before, v => value = v, () => failure == null ? Task.CompletedTask : Task.FromException(failure)); }
+    catch (Exception ex) when (ex == failure) { }
+    return value;
+}
+BmapException Refusal(byte fblock, byte func) => new("refus", new BmapPacket(fblock, func, BmapOp.Error, new byte[] { 4 }));
+Check(await SentAwayAfter(false, null), "bascule acceptée : son noté comme envoyé ailleurs");
+Check(!await SentAwayAfter(false, Refusal(4, 1)), "bascule refusée : la reconnexion n'est pas mise en veille");
+Check(await SentAwayAfter(true, Refusal(4, 1)), "bascule refusée : l'état précédent est conservé");
+Check(await SentAwayAfter(false, new BmapException("délai")), "sans réponse : la bascule a pu réussir, veille maintenue");
+Check(await SentAwayAfter(false, Refusal(4, 4)), "erreur de relecture après la bascule : veille maintenue");
+
 // Masquage avant partage du journal
 var shared = LogMask.Mask(
     "Appareil : Mon QC35\n(Bluetooth#Bluetooth00:1a:7d:da:71:13-a4:c3:f0:11:22:33#RFCOMM)\n" +
