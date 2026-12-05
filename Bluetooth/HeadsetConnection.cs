@@ -172,12 +172,17 @@ public sealed class HeadsetConnection : IDisposable
                 return false;
             }
 
+            // La recherche des services ci-dessus reste faite d'abord : c'est elle qui appelle le casque.
+            bool directFirst = DirectChannelMemory.TryFirst(_settings.DirectChannelDeviceId, _settings.DeviceId);
+            if (directFirst && await TryDirectLinkAsync(userInitiated)) return true;
+
             foreach (var svc in services)
             {
                 var ok = await TryOpenAsync(svc);
                 if (ok)
                 {
                     _settings.ServiceKey = ServiceKey(svc);
+                    _settings.DirectChannelDeviceId = null;
                     _settings.Save();
                     _disconnectedSince = DateTime.MinValue;
                     StopReconnectLoop();
@@ -185,13 +190,7 @@ public sealed class HeadsetConnection : IDisposable
                     return true;
                 }
             }
-            if (await TryOpenDirectChannelAsync())
-            {
-                _disconnectedSince = DateTime.MinValue;
-                StopReconnectLoop();
-                await AfterConnectedAsync(userInitiated);
-                return true;
-            }
+            if (!directFirst && await TryDirectLinkAsync(userInitiated)) return true;
             Problem(Loc.T("L'appareil répond mais refuse le pilotage. Ferme tout autre programme qui pilote le casque, puis lance le diagnostic (onglet Journal).", "The device answers but refuses control. Close any other program controlling the headphones, then run diagnostics (Log tab)."));
             return false;
         }
@@ -206,6 +205,17 @@ public sealed class HeadsetConnection : IDisposable
             _connectLock.Release();
             StateChanged?.Invoke();
         }
+    }
+
+    private async Task<bool> TryDirectLinkAsync(bool userInitiated)
+    {
+        if (!await TryOpenDirectChannelAsync()) return false;
+        _settings.DirectChannelDeviceId = _settings.DeviceId;
+        _settings.Save();
+        _disconnectedSince = DateTime.MinValue;
+        StopReconnectLoop();
+        await AfterConnectedAsync(userInitiated);
+        return true;
     }
 
     private static string ServiceKey(RfcommDeviceService s) => $"{s.ServiceId.Uuid}|{s.ConnectionServiceName}";

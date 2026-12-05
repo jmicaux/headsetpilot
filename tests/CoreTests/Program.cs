@@ -108,6 +108,12 @@ Check(await SentAwayAfter(true, Refusal(4, 1)), "bascule refusée : l'état pré
 Check(await SentAwayAfter(false, new BmapException("délai")), "sans réponse : la bascule a pu réussir, veille maintenue");
 Check(await SentAwayAfter(false, Refusal(4, 4)), "erreur de relecture après la bascule : veille maintenue");
 
+// Canal direct : essayé en premier seulement sur l'appareil où il a marché
+Check(DirectChannelMemory.TryFirst("casque-A", "casque-A"), "canal direct retenu : essayé en premier");
+Check(!DirectChannelMemory.TryFirst("casque-A", "casque-B"), "canal direct retenu pour un autre appareil : ordre habituel");
+Check(!DirectChannelMemory.TryFirst(null, "casque-A"), "rien de retenu : ordre habituel");
+Check(!DirectChannelMemory.TryFirst(null, null), "aucun appareil : ordre habituel");
+
 // Masquage avant partage du journal
 var shared = LogMask.Mask(
     "Appareil : Mon QC35\n(Bluetooth#Bluetooth00:1a:7d:da:71:13-a4:c3:f0:11:22:33#RFCOMM)\n" +

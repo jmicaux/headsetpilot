@@ -7,6 +7,8 @@ public sealed class AppSettings
 {
     public string? DeviceId { get; set; }
     public string? ServiceKey { get; set; }
+    /// <summary>Appareil pour lequel la dernière liaison est passée par le canal RFCOMM direct.</summary>
+    public string? DirectChannelDeviceId { get; set; }
     public bool AutoReconnect { get; set; } = true;
     public int ReconnectIntervalSeconds { get; set; } = 5;
     public int ReconnectWindowMinutes { get; set; } = 15;

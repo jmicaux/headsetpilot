@@ -9,6 +9,7 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 ### Fixed
 - A refused audio switch no longer leaves automatic reconnection paused.
 - Closing the app can no longer restart the reconnection loop.
+- Faster reconnection when only the direct RFCOMM channel works: it is now remembered and tried first.
 
 ## [0.1.0] — 2026-12-04
 
