@@ -53,6 +53,9 @@ public sealed class MainForm : Form
     private readonly Button _srcRefresh = new() { Text = Loc.T("Actualiser", "Refresh"), AutoSize = true };
     private readonly Button _pairingBtn = new() { Text = Loc.T("Mode appairage", "Pairing mode"), AutoSize = true };
 
+    private Label? _srcHelp;
+    private static string SourcesHelp => Loc.T("Appareils mémorisés. « Connecter l'audio » demande de passer sur l'appareil choisi (un autre ordinateur par exemple) sans toucher à celui-ci.", "Remembered devices. 'Connect audio' switches to the selected one (another computer, for instance) without touching it.");
+
     // Onglet Réglages
     private readonly TextBox _nameBox = new() { Width = 220, MaxLength = 31 };
     private readonly Button _renameBtn = new() { Text = Loc.T("Renommer", "Rename"), AutoSize = true };
@@ -159,10 +162,10 @@ public sealed class MainForm : Form
         _sources.Columns.Add(Loc.T("État", "Status"), 150);
         var srcButtons = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Bottom };
         srcButtons.Controls.AddRange(new Control[] { _srcConnect, _srcDisconnect, _srcRefresh, _pairingBtn });
-        var srcHelp = new Label
+        var srcHelp = _srcHelp = new Label
         {
             Dock = DockStyle.Top, AutoSize = false, Height = 48,
-            Text = Loc.T("Appareils mémorisés. « Connecter l'audio » demande de passer sur l'appareil choisi (un autre ordinateur par exemple) sans toucher à celui-ci.", "Remembered devices. 'Connect audio' switches to the selected one (another computer, for instance) without touching it."),
+            Text = SourcesHelp,
         };
         appareils.Controls.Add(_sources);
         appareils.Controls.Add(srcHelp);
@@ -282,7 +285,7 @@ public sealed class MainForm : Form
             {
                 var src = s;
                 var it = new ToolStripMenuItem(src.Name) { Checked = src.IsConnected };
-                it.Click += async (_, _) => await SafeAsync(() => _conn.SendAudioToAsync(src));
+                it.Click += async (_, _) => await SwitchAudioAsync(src);
                 send.DropDownItems.Add(it);
             }
             if (send.DropDownItems.Count > 0) _trayMenu.Items.Add(send);
@@ -326,11 +329,11 @@ public sealed class MainForm : Form
         _pullBtn.Click += async (_, _) => await BusyAsync(async () =>
         {
             await _conn.PullAudioHereAsync();
-            _hintLabel.Text = Loc.T("Si un lecteur web reste muet, change d'onglet puis reviens, ou recharge la page.", "If a web player stays silent, switch tabs and come back, or reload the page.");
+            _hintLabel.Text = Loc.T("Si un lecteur web reste muet, change d'onglet puis reviens, ou recharge la page. Toujours pas de son : dans les paramètres Bluetooth de Windows, déconnecte puis reconnecte l'appareil.", "If a web player stays silent, switch tabs and come back, or reload the page. Still no sound: in Windows Bluetooth settings, disconnect then reconnect the device.");
         });
 
         _srcRefresh.Click += async (_, _) => { if (_conn.Headset != null) { await SafeAsync(_conn.Headset.RefreshSourcesAsync); UpdateUi(); } };
-        _srcConnect.Click += async (_, _) => { if (SelectedSource() is { } s) await SafeAsync(() => _conn.SendAudioToAsync(s)); };
+        _srcConnect.Click += async (_, _) => { if (SelectedSource() is { } s) await SwitchAudioAsync(s); };
         _srcDisconnect.Click += async (_, _) =>
         {
             if (SelectedSource() is not { } s || _conn.Headset is not { } h) return;
@@ -410,6 +413,24 @@ public sealed class MainForm : Form
             _tray.Visible = false;
             _conn.Dispose();
         };
+    }
+
+    private async Task SwitchAudioAsync(PairedSource target)
+    {
+        if (_conn.Headset is { } h)
+        {
+            await SafeAsync(h.RefreshSourcesAsync);
+            var me = h.FindSource(_conn.LocalAdapterAddress);
+            bool toThisPc = me != null && me.Mac.SequenceEqual(target.Mac);
+            bool connected = h.Sources.FirstOrDefault(s => s.Mac.SequenceEqual(target.Mac))?.IsConnected == true;
+            if (!toThisPc && AudioHandover.MayDropADevice(h.Sources.Count(s => s.IsConnected), connected)
+                && MessageBox.Show(
+                    Loc.T($"L'appareil est déjà relié à deux appareils. En connectant {target.Name}, il peut lâcher ce PC. Continuer ?", $"The device is already linked to two devices. Connecting {target.Name} may make it drop this PC. Continue?"),
+                    "HeadsetPilot", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+        }
+        await SafeAsync(() => _conn.SendAudioToAsync(target));
+        // L'erreur s'affiche sur l'onglet Casque : on la montre aussi là où l'action a été lancée.
+        if (_actionError != null) MessageBox.Show(_actionError, "HeadsetPilot", MessageBoxButtons.OK, MessageBoxIcon.Warning);
     }
 
     private Task SendPromptsAsync()
@@ -493,6 +514,7 @@ public sealed class MainForm : Form
             _pullBtn.Enabled = _conn.DeviceName != null && !_busy;
 
             // Appareils
+            if (_srcHelp != null) _srcHelp.Text = linked ? SourcesHelp : Loc.T("Liste indisponible : HeadsetPilot n'est pas relié à l'appareil. Clique sur Connecter dans l'onglet Casque.", "List unavailable: HeadsetPilot is not connected to the device. Click Connect on the Headset tab.");
             var selectedMac = SelectedSource()?.MacText;
             _sources.BeginUpdate();
             _sources.Items.Clear();

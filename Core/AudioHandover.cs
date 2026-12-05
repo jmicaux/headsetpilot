@@ -10,6 +10,9 @@ public static class AudioHandover
     /// L'état précédent n'est rétabli que si l'appareil refuse explicitement [4.1] : sans réponse, la bascule a pu réussir.
     /// Cible déjà connectée (multipoint) : ce PC ne perd pas le casque, la reconnexion reste telle quelle.
     /// </summary>
+    /// <summary>Le casque tient deux appareils au plus : en demander un troisième peut lui faire lâcher ce PC.</summary>
+    public static bool MayDropADevice(int connectedCount, bool targetConnected) => connectedCount >= 2 && !targetConnected;
+
     public static async Task SendAsync(bool sentAway, bool targetAlreadyConnected, Action<bool> setSentAway, Func<Task> send)
     {
         if (targetAlreadyConnected) { await send(); return; }

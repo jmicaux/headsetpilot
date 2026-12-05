@@ -141,7 +141,7 @@ public sealed class HeadsetConnection : IDisposable
             : Loc.T("Windows signale le casque déconnecté.", "Windows reports the device disconnected."));
         if (sender.ConnectionStatus == BluetoothConnectionStatus.Connected && !IsLinked && !UserDisconnected)
         {
-            _ = ConnectAsync(userInitiated: false);
+            _ = RetryControlAsync(sender);
         }
         else if (sender.ConnectionStatus == BluetoothConnectionStatus.Disconnected)
         {
@@ -149,6 +149,27 @@ public sealed class HeadsetConnection : IDisposable
             StartReconnectLoop();
         }
         StateChanged?.Invoke();
+    }
+
+    private bool _retrying;
+
+    private async Task RetryControlAsync(BluetoothDevice device)
+    {
+        if (_retrying) return;
+        _retrying = true;
+        try
+        {
+            foreach (var delay in ControlRetry.DelaysSeconds)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(delay));
+                // Un autre appareil a pu être choisi pendant l'attente.
+                if (!ReferenceEquals(device, _device)) return;
+                if (!ControlRetry.ShouldContinue(IsLinked, UserDisconnected, device.ConnectionStatus == BluetoothConnectionStatus.Connected)) return;
+                if (await ConnectAsync(userInitiated: false)) return;
+            }
+        }
+        catch (ObjectDisposedException) { }
+        finally { _retrying = false; }
     }
 
     /// <summary>
@@ -191,7 +212,7 @@ public sealed class HeadsetConnection : IDisposable
                 }
             }
             if (!directFirst && await TryDirectLinkAsync(userInitiated)) return true;
-            Problem(Loc.T("L'appareil répond mais refuse le pilotage. Ferme tout autre programme qui pilote le casque, puis lance le diagnostic (onglet Journal).", "The device answers but refuses control. Close any other program controlling the headphones, then run diagnostics (Log tab)."));
+            if (userInitiated) Problem(Loc.T("L'appareil répond mais refuse le pilotage. Ferme tout autre programme qui pilote le casque, puis lance le diagnostic (onglet Journal).", "The device answers but refuses control. Close any other program controlling the headphones, then run diagnostics (Log tab)."));
             return false;
         }
         catch (Exception ex)
@@ -401,7 +422,11 @@ public sealed class HeadsetConnection : IDisposable
         // Relu avant de décider : l'état mémorisé peut dater.
         await h.RefreshSourcesAsync();
         bool alreadyConnected = h.Sources.FirstOrDefault(s => s.Mac.SequenceEqual(target.Mac))?.IsConnected == true;
-        await AudioHandover.SendAsync(SentAway, alreadyConnected, v => SentAway = v, () => h.ConnectSourceAsync(target.Mac));
+        try { await AudioHandover.SendAsync(SentAway, alreadyConnected, v => SentAway = v, () => h.ConnectSourceAsync(target.Mac)); }
+        catch (BmapException ex) when (ex.Response == null)
+        {
+            throw new BmapException(Loc.T($"La bascule vers {target.Name} n'a pas été confirmée. L'appareil a pu lâcher ce PC.", $"The switch to {target.Name} was not confirmed. The device may have dropped this PC."));
+        }
         L(alreadyConnected
             ? Loc.T($"Audio demandé sur {target.Name}, déjà connecté. Reconnexion auto inchangée.", $"Audio requested on {target.Name}, already connected. Auto-reconnect unchanged.")
             : Loc.T($"Audio envoyé vers {target.Name}. Reconnexion auto en veille jusqu'à « Récupérer le son ».", $"Audio sent to {target.Name}. Auto-reconnect paused until 'Bring audio to this PC'."));

@@ -118,6 +118,18 @@ Check(!await SentAwayAfter(false, null, targetConnected: true), "multipoint, cib
 Check(!await SentAwayAfter(false, new BmapException("délai"), targetConnected: true), "multipoint sans réponse : pas de mise en veille");
 Check(await SentAwayAfter(true, null, targetConnected: true), "cible déjà connectée : une veille existante est conservée");
 
+// Reprise du contrôle quand Windows signale l'appareil de retour
+Check(ControlRetry.DelaysSeconds.Length >= 3 && ControlRetry.DelaysSeconds[0] == 0 && ControlRetry.DelaysSeconds.Skip(1).All(d => d >= 3), "reprise du contrôle : un essai immédiat puis plusieurs, espacés");
+Check(ControlRetry.ShouldContinue(linked: false, userDisconnected: false, windowsConnected: true), "non relié mais présent : on réessaie");
+Check(!ControlRetry.ShouldContinue(true, false, true), "déjà relié : on arrête");
+Check(!ControlRetry.ShouldContinue(false, true, true), "déconnexion volontaire : on arrête");
+Check(!ControlRetry.ShouldContinue(false, false, false), "reparti : on arrête");
+
+// Avertissement avant une bascule qui peut faire lâcher un appareil
+Check(AudioHandover.MayDropADevice(connectedCount: 2, targetConnected: false), "deux appareils reliés, troisième demandé : avertir");
+Check(!AudioHandover.MayDropADevice(2, true), "cible déjà reliée : pas d'avertissement");
+Check(!AudioHandover.MayDropADevice(1, false), "une place libre : pas d'avertissement");
+
 // Masquage avant partage du journal
 var shared = LogMask.Mask(
     "Appareil : Mon QC35\n(Bluetooth#Bluetooth00:1a:7d:da:71:13-a4:c3:f0:11:22:33#RFCOMM)\n" +
