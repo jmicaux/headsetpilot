@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HeadsetPilot — control Bose headphones from Windows (unofficial)</title>
+  <meta name="description" content="Unofficial, free Windows app to connect, disconnect, switch and adjust Bose headphones and earbuds. Local only. Not affiliated with Bose Corporation.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <link rel="canonical" href="https://jmicaux.github.io/headsetpilot/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jmicaux.github.io/headsetpilot/">
+  <meta property="og:title" content="HeadsetPilot — control Bose headphones from Windows (unofficial)">
+  <meta property="og:description" content="Connect, disconnect, switch and adjust your headphones from Windows. Not affiliated with Bose Corporation.">
+  <meta property="og:image" content="https://jmicaux.github.io/headsetpilot/assets/screenshot-devices.png">
+  <style>
+    :root { color-scheme: light dark; --bg: #eef1f5; --card: #fff; --ink: #151922; --muted: #4b5563; --line: #d0d4da; --link: #0b57b0; --note-bg: #fff7d6; --note-ink: #5c4300; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #12151b; --card: #1b1f27; --ink: #eef0f4; --muted: #b6bdc9; --line: #353b47; --link: #8ab8ff; --note-bg: #3a3000; --note-ink: #ffe58a; } }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    main, footer { max-width: 860px; margin: 0 auto; padding: 24px 20px; }
+    h1 { margin: 16px 0 4px; font-size: 32px; letter-spacing: -0.02em; }
+    h2 { margin-top: 40px; font-size: 21px; }
+    a { color: var(--link); }
+    .lead { color: var(--muted); font-size: 18px; margin-top: 0; }
+    .note { background: var(--note-bg); color: var(--note-ink); border-radius: 10px; padding: 12px 16px; }
+    figure { margin: 24px 0; }
+    img { display: block; max-width: 100%; height: auto; margin: 0 auto; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+    figcaption { color: var(--muted); font-size: 14px; text-align: center; margin-top: 8px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .button { display: inline-block; padding: 10px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); text-decoration: none; font-weight: 600; }
+    .coffee { background: #ffdd00; border-color: #ffdd00; color: #1a1a1a; }
+    footer { color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
+  </style>
+</head>
+<body>
+<main>
+  <h1>HeadsetPilot</h1>
+  <p class="lead">Control Bose headphones and earbuds from Windows: connect, disconnect, switch and adjust.</p>
+  <p class="note"><strong>Unofficial project.</strong> Not affiliated with, endorsed by, or supported by Bose Corporation.</p>
+  <p class="actions">
+    <a class="button" href="https://github.com/jmicaux/headsetpilot">Source code and build instructions</a>
+    <a class="button coffee" href="https://buymeacoffee.com/jmicaux" rel="noopener">Buy me a coffee</a>
+  </p>
+
+  <figure>
+    <img src="assets/screenshot.png" width="602" height="281" alt="HeadsetPilot, Headset tab: connected, battery 80 %, noise cancelling set to High, buttons to disconnect this PC and bring audio back.">
+    <figcaption>The app with demo data.</figcaption>
+  </figure>
+
+  <h2>What it does</h2>
+  <ul>
+    <li>Connect or disconnect this PC, and call the headphones again after a dropped connection.</li>
+    <li>Send audio to another device remembered by the headphones.</li>
+    <li>Show battery level and adjust noise cancelling and other settings the device supports.</li>
+    <li>Work locally over Bluetooth: no account, no cloud, no data sent.</li>
+    <li>English and French interface.</li>
+  </ul>
+
+  <figure>
+    <img src="assets/screenshot-devices.png" width="602" height="513" alt="HeadsetPilot, Devices tab: a list of three remembered devices with their connection status, and a pairing mode button.">
+    <figcaption>Remembered devices (demo data).</figcaption>
+  </figure>
+
+  <h2>Good to know</h2>
+  <p>This is a preliminary version (0.1): only part of the features has been tried on real hardware. It needs Windows 10 or 11. The executable is not signed, so Windows SmartScreen or Smart App Control may warn about it or block it.</p>
+</main>
+<footer>
+  <p>Bose and QuietComfort are trademarks of their owner.
+    <a href="https://github.com/jmicaux/headsetpilot/blob/main/LICENSE.md">PolyForm Noncommercial license</a>.
+    Built with the help of <a href="https://claude.ai/code">Claude</a>.</p>
+</footer>
+</body>
+</html>
