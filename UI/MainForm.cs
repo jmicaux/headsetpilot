@@ -234,7 +234,12 @@ public sealed class MainForm : Form
         _tray.Visible = true;
         _tray.ContextMenuStrip = _trayMenu;
         _tray.MouseClick += (_, e) => { if (e.Button == MouseButtons.Left) ShowWindow(); };
-        _trayMenu.Opening += (_, _) => BuildTrayMenu();
+        _trayMenu.Opening += (_, e) =>
+        {
+            BuildTrayMenu();
+            // Vide au premier clic, le menu arrive avec Cancel déjà à vrai : sans ceci il ne s'ouvre qu'au second.
+            e.Cancel = false;
+        };
     }
 
     private void BuildTrayMenu()
