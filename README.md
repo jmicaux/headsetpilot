@@ -6,7 +6,7 @@
 
 Windows app to control Bluetooth headphones and earbuds, with Bose support: connect, disconnect, switch audio and adjust settings. No account, no cloud.
 
-![version](https://img.shields.io/badge/version-0.1.0-blue) ![platform](https://img.shields.io/badge/platform-Windows_10_/_11-3b82f6) ![stack](https://img.shields.io/badge/stack-.NET_10_WinForms-8b5cf6) ![packages](https://img.shields.io/badge/third--party_packages-none-brightgreen)
+![version](https://img.shields.io/badge/version-0.1.1-blue) ![platform](https://img.shields.io/badge/platform-Windows_10_/_11-3b82f6) ![stack](https://img.shields.io/badge/stack-.NET_10_WinForms-8b5cf6) ![packages](https://img.shields.io/badge/third--party_packages-none-brightgreen)
 
 **Preview: [jmicaux.github.io/headsetpilot](https://jmicaux.github.io/headsetpilot/)**
 
