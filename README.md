@@ -4,7 +4,7 @@
 
 > **Unofficial project.** HeadsetPilot is not affiliated with, endorsed by, or supported by Bose Corporation. Bose and QuietComfort are trademarks of their owner. It relies on a reverse-engineered protocol: use it at your own risk.
 
-A small Windows 10/11 app to control Bose headphones and earbuds without the Bose app: battery, noise cancelling, auto-off, name, voice prompts, multipoint device management and automatic reconnection.
+Windows app to control Bluetooth headphones and earbuds, with Bose support: connect, disconnect, switch audio and adjust settings. No account, no cloud.
 
 ![version](https://img.shields.io/badge/version-0.1.0-blue) ![platform](https://img.shields.io/badge/platform-Windows_10_/_11-3b82f6) ![stack](https://img.shields.io/badge/stack-.NET_10_WinForms-8b5cf6) ![packages](https://img.shields.io/badge/third--party_packages-none-brightgreen)
 

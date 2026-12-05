@@ -4,7 +4,7 @@
 
 > **Projet non officiel.** HeadsetPilot n'a aucun lien avec Bose Corporation, qui ne l'a ni approuvé ni ne le prend en charge. Bose et QuietComfort sont des marques de leur propriétaire. L'application repose sur un protocole issu de rétro-ingénierie : utilisation à tes risques.
 
-Petite application Windows 10/11 pour piloter un casque ou des écouteurs Bose sans l'application Bose : batterie, réduction de bruit, arrêt automatique, nom, annonces vocales, gestion des appareils multipoint, reconnexion automatique.
+Application Windows pour piloter des casques et écouteurs Bluetooth, avec prise en charge de Bose : connecter, déconnecter, basculer le son et régler l’appareil. Sans compte ni cloud.
 
 ![version](https://img.shields.io/badge/version-0.1.0-blue) ![platform](https://img.shields.io/badge/platform-Windows_10_/_11-3b82f6) ![stack](https://img.shields.io/badge/stack-.NET_10_WinForms-8b5cf6) ![packages](https://img.shields.io/badge/third--party_packages-none-brightgreen)
 
